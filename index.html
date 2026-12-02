@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Afiq's Nutrition Companion</title>
+<style>
+:root{--bg:#f3f6f5;--card:#fff;--ink:#172521;--muted:#65736d;--line:#e2e9e5;--green:#16794d;--green2:#e9f5ee;--blue:#315fbd;--amber:#9a6415;--red:#b43c3c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:980px;margin:auto;padding:20px 14px 42px}.head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}h1{font-size:25px;margin:0}.muted{color:var(--muted)}.small{font-size:12px}.tabs{display:flex;gap:7px;overflow:auto;margin:18px 0}.tab{background:#e8eeeb;color:#2a3a33;padding:10px 14px;border-radius:10px;white-space:nowrap}.tab.active{background:var(--green);color:white}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #10291c08}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.metric{background:#f7faf8;border-radius:12px;padding:12px}.metric small{display:block;color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase}.value{font-size:24px;font-weight:800;margin-top:3px}.unit{font-size:12px;color:var(--muted)}h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:0 0 8px}
+.row{display:flex;gap:9px;align-items:end;flex-wrap:wrap}.field{flex:1;min-width:130px}label{display:block;font-size:12px;font-weight:700;color:#53615b;margin-bottom:5px}input,select{width:100%;padding:11px;border:1px solid #cbd6d0;border-radius:9px;font:inherit;background:#fff;color:var(--ink)}
+button{border:0;border-radius:9px;padding:11px 14px;background:var(--green);color:white;font:650 14px system-ui;cursor:pointer}button.secondary{background:#edf2ef;color:#263a30}button.red{background:#fff0f0;color:var(--red);padding:7px 10px}
+.progress{height:9px;background:#e8eeeb;border-radius:30px;overflow:hidden;margin:8px 0}.bar{height:100%;background:var(--green);width:0;border-radius:30px}
+.foodgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:12px}.food{border:1px solid var(--line);border-radius:12px;padding:11px;text-align:left;background:white;color:var(--ink)}.food b{display:block}.food span{font-size:12px;color:var(--muted)}.food:hover{border-color:var(--green)}
+table{width:100%;border-collapse:collapse}td,th{padding:9px 5px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}th{font-size:11px;color:var(--muted);text-transform:uppercase}td:last-child,th:last-child{text-align:right}.pill{display:inline-block;border-radius:99px;padding:4px 8px;background:var(--green2);color:var(--green);font-size:11px;font-weight:700}.notice{background:#fff8e8;color:#72501c;border-radius:10px;padding:10px;font-size:12px}.hide{display:none!important}.empty{text-align:center;padding:18px;color:var(--muted)}.barline{display:flex;justify-content:space-between;gap:8px;font-size:13px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.historyitem{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}
+@media(max-width:650px){.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.foodgrid{grid-template-columns:1fr 1fr}.value{font-size:22px}}
+@media(max-width:390px){.foodgrid{grid-template-columns:1fr}}
+</style></head>
+<body><main>
+<div class="head"><div><h1>Nutrition Companion</h1><div class="muted">Malaysian food • calories • protein • weight trend</div></div><span class="pill">Personal food diary</span></div>
+<div class="tabs"><button class="tab active" data-tab="diary">Food diary</button><button class="tab" data-tab="progress">Progress</button><button class="tab" data-tab="settings">Targets & data</button></div>
+<section id="diary">
+ <div class="card"><div class="row"><div class="field"><label>Date</label><input type="date" id="date"></div><div class="field"><label>Meal</label><select id="meal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option><option>Drink</option></select></div></div></div>
+ <div class="card"><div class="grid">
+  <div class="metric"><small>Calories</small><div class="value" id="kcal">0</div><div class="unit">kcal eaten</div></div>
+  <div class="metric"><small>Protein</small><div class="value" id="protein">0 g</div><div class="unit">grams eaten</div></div>
+  <div class="metric"><small>Calories left</small><div class="value" id="leftKcal">—</div><div class="unit">against target</div></div>
+  <div class="metric"><small>Protein left</small><div class="value" id="leftProtein">115 g</div><div class="unit">against target</div></div>
+ </div><div class="barline" style="margin-top:14px"><b>Daily calorie target</b><span id="calProgressText">Not set</span></div><div class="progress"><div class="bar" id="calProgress"></div></div><div class="barline"><b>Daily protein target</b><span id="proteinProgressText">0 / 115 g</span></div><div class="progress"><div class="bar" id="proteinProgress"></div></div></div>
+ <div class="card"><h2>Find Malaysian food</h2><div class="row"><div class="field"><label>Search food</label><input id="search" placeholder="Try nasi lemak, roti canai, siakap..."></div><div class="field"><label>Category</label><select id="category"><option value="All">All categories</option><option>Rice & noodles</option><option>Bread & snacks</option><option>Protein & lauk</option><option>Soups</option><option>Drinks</option><option>Fruit & sides</option></select></div></div><div class="foodgrid" id="foodChoices"></div><p class="small muted">Tap a food to add one standard serving. Values are approximate and vary by recipe, portion and stall.</p></div>
+ <div class="card"><h2>Add custom food</h2><div class="row"><div class="field" style="flex:2"><label>Food name</label><input id="customName" placeholder="e.g. homemade ikan bakar"></div><div class="field"><label>Calories</label><input id="customKcal" type="number" min="0" placeholder="kcal"></div><div class="field"><label>Protein</label><input id="customProtein" type="number" min="0" step=".1" placeholder="g"></div><button id="addCustom">Add food</button></div></div>
+ <div class="card"><div class="head"><h2>Today's food log</h2><button class="secondary" id="clear">Clear day</button></div><div id="log"></div></div>
+ <div class="notice">Nutrition database values are estimates, not laboratory measurements or official values for every Malaysian vendor. For packaged food, use the product label. Restaurant sauces, oil, coconut milk and portion sizes can change calories substantially.</div>
+</section>
+<section id="progress" class="hide">
+ <div class="card"><h2>Weight tracking</h2><div class="row"><div class="field"><label>Morning weight (kg)</label><input type="number" id="weightInput" step=".1" min="0" placeholder="e.g. 82.1"></div><button id="saveWeight">Save weight</button></div><p class="small muted">Weigh under similar conditions: after waking and using the toilet, before food or drink. A 7-day average is more useful than a single post-run reading.</p><div id="weightHistory"></div></div>
+ <div class="card"><h2>Last 7 logged days</h2><div id="weekly"></div><p class="small muted">Only dates with food entries are included. This is a diary summary, not a measurement of energy balance or fat loss.</p></div>
+</section>
+<section id="settings" class="hide">
+ <div class="card"><h2>Daily targets</h2><div class="row"><div class="field"><label>Calories (kcal)</label><input type="number" id="targetKcal" min="0" placeholder="Not set"></div><div class="field"><label>Protein (g)</label><input type="number" id="targetProtein" min="0" value="115"></div><button id="saveTargets">Save targets</button></div><p class="small muted">Your 115 g protein target is a provisional working target based on the earlier discussion and 82.1 kg reported post-run weight. Calorie target is left blank until an appropriate target is established.</p></div>
+ <div class="card"><h2>Backup your records</h2><div class="actions row"><button id="export">Export data (JSON)</button><label class="secondary" style="padding:10px 12px;border-radius:9px;cursor:pointer">Import backup<input id="import" type="file" accept="application/json" style="display:none"></label></div><p class="small muted">Records are stored in this browser on this device. Export a backup before clearing browser data or changing devices.</p></div>
+ <div class="card"><h2>About this tracker</h2><p class="small muted">This is a standalone personal tracker. It does not sync to COROS, a cloud account, or a dietitian. Exercise calories are not automatically added to your food budget.</p></div>
+</section>
+</main>
+<script>
+const DB=[
+['Nasi lemak biasa','Rice & noodles',500,14,'1 packet, with sambal, egg and anchovies'],
+['Nasi lemak ayam goreng','Rice & noodles',750,28,'1 plate, chicken portion varies'],
+['Nasi putih','Rice & noodles',260,5,'1 cup cooked'],
+['Nasi ayam','Rice & noodles',600,30,'1 plate, with chicken and soup'],
+['Nasi goreng kampung','Rice & noodles',650,18,'1 plate'],
+['Mee goreng mamak','Rice & noodles',650,18,'1 plate'],
+['Char kuey teow','Rice & noodles',700,20,'1 plate'],
+['Bihun sup','Rice & noodles',400,22,'1 bowl, with chicken/beef'],
+['Roti canai','Bread & snacks',300,7,'1 piece, dhal/curry not included'],
+['Roti telur','Bread & snacks',400,13,'1 piece'],
+['Murtabak ayam','Bread & snacks',600,28,'1 medium piece/serving'],
+['Curry puff','Bread & snacks',180,3,'1 medium piece'],
+['Satay ayam','Protein & lauk',180,22,'5 sticks, kuah excluded'],
+['Ayam goreng','Protein & lauk',300,25,'1 medium piece, skin on'],
+['Ayam bakar','Protein & lauk',220,30,'100 g cooked edible portion'],
+['Ikan kembung bakar','Protein & lauk',200,25,'1 medium fish edible portion'],
+['Ikan siakap 3 rasa','Protein & lauk',350,30,'Approx. half restaurant serving'],
+['Ikan goreng','Protein & lauk',250,25,'1 medium piece'],
+['Daging masak kicap','Protein & lauk',280,25,'1 serving/bowl'],
+['Daging goreng oyster','Protein & lauk',320,25,'1 small bowl'],
+['Telur rebus','Protein & lauk',78,6.3,'1 large egg'],
+['Telur dadar','Protein & lauk',180,10,'1 restaurant portion'],
+['Tempe goreng','Protein & lauk',220,12,'Approx. 3 pieces'],
+['Tauhu goreng','Protein & lauk',180,10,'Approx. 3 pieces'],
+['Tomyam ayam (isi ayam sahaja)','Soups',130,22,'Chicken pieces; soup excluded'],
+['Tomyam campur','Soups',180,20,'1 bowl, ingredients vary'],
+['Sup ayam','Soups',180,22,'1 bowl, with chicken'],
+['Sayur campur','Protein & lauk',100,4,'1 small serving'],
+['Ulam & sambal','Fruit & sides',100,2,'1 small serving'],
+['Pisang','Fruit & sides',105,1.3,'1 medium banana'],
+['Epal kecil','Fruit & sides',70,.3,'1 small apple'],
+['Betik','Fruit & sides',60,.7,'1 cup diced'],
+['Teh tarik','Drinks',150,4,'1 regular glass'],
+['Milo ais','Drinks',220,5,'1 regular glass'],
+['Kopi O kosong','Drinks',5,0,'1 cup, no sugar'],
+['Kopiko Macchiato sachet','Drinks',110,1,'1 sachet, based on the label supplied'],
+['Air sirap','Drinks',130,0,'1 regular glass']
+];
+const $=id=>document.getElementById(id), dateNow=()=>{let d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+$('date').value=dateNow();
+let targets=JSON.parse(localStorage.getItem('nutri-targets')||'{"kcal":null,"protein":115}');
+$('targetKcal').value=targets.kcal||'';$('targetProtein').value=targets.protein;
+const logKey=()=>`nutri-log-${$('date').value}`, weightKey='nutri-weights';
+const readLog=()=>JSON.parse(localStorage.getItem(logKey())||'[]'), saveLog=x=>localStorage.setItem(logKey(),JSON.stringify(x));
+const weights=()=>JSON.parse(localStorage.getItem(weightKey)||'{}');
+const n=x=>Number(x).toLocaleString(undefined,{maximumFractionDigits:1});
+function renderFoods(){let q=$('search').value.toLowerCase(),cat=$('category').value;let list=DB.filter(x=>(cat==='All'||x[1]===cat)&&(x[0]+' '+x[4]).toLowerCase().includes(q));$('foodChoices').innerHTML=list.map((x,i)=>`<button class="food" data-food="${DB.indexOf(x)}"><b>${x[0]}</b><span>${x[2]} kcal · ${x[3]} g protein</span><br><span>${x[4]}</span></button>`).join('')||'<div class="empty">No matching foods. Add it as a custom food.</div>'}
+function render(){let a=readLog(),c=a.reduce((s,x)=>s+x.kcal,0),p=a.reduce((s,x)=>s+x.protein,0);$('kcal').textContent=n(c);$('protein').textContent=n(p)+' g';$('leftKcal').textContent=targets.kcal? n(Math.max(0,targets.kcal-c)):'—';$('leftProtein').textContent=n(Math.max(0,targets.protein-p))+' g';$('calProgress').style.width=targets.kcal?Math.min(100,c/targets.kcal*100)+'%':'0%';$('proteinProgress').style.width=targets.protein?Math.min(100,p/targets.protein*100)+'%':'0%';$('calProgressText').textContent=targets.kcal?`${n(c)} / ${n(targets.kcal)} kcal`:'Target not set';$('proteinProgressText').textContent=`${n(p)} / ${n(targets.protein)} g`;
+$('log').innerHTML=a.length?`<table><thead><tr><th>Food</th><th>kcal</th><th>Protein</th><th></th></tr></thead><tbody>${a.map((x,i)=>`<tr><td><b>${esc(x.name)}</b><div class="small muted">${esc(x.meal)} · ${x.estimated?'estimate':'entered'}</div></td><td>${n(x.kcal)}</td><td>${n(x.protein)} g</td><td><button class="red" data-del="${i}">×</button></td></tr>`).join('')}</tbody><tfoot><tr><th>Total</th><th>${n(c)}</th><th>${n(p)} g</th><th></th></tr></tfoot></table>`:'<div class="empty">No food added for this date yet.</div>';
+renderProgress();}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('foodChoices').addEventListener('click',e=>{let b=e.target.closest('[data-food]');if(!b)return;let x=DB[+b.dataset.food],a=readLog();a.push({name:x[0]+' — '+x[4],kcal:x[2],protein:x[3],meal:$('meal').value,estimated:true});saveLog(a);render()});
+$('log').addEventListener('click',e=>{let b=e.target.closest('[data-del]');if(!b)return;let a=readLog();a.splice(+b.dataset.del,1);saveLog(a);render()});
+$('search').addEventListener('input',renderFoods);$('category').addEventListener('change',renderFoods);$('date').addEventListener('change',render);
+$('addCustom').onclick=()=>{let name=$('customName').value.trim(),k=+$('customKcal').value,p=+$('customProtein').value;if(!name||$('customKcal').value===''||$('customProtein').value==='')return alert('Enter food name, calories and protein.');let a=readLog();a.push({name,kcal:k,protein:p,meal:$('meal').value,estimated:false});saveLog(a);$('customName').value=$('customKcal').value=$('customProtein').value='';render()};
+$('saveTargets').onclick=()=>{targets={kcal:$('targetKcal').value?+$('targetKcal').value:null,protein:+$('targetProtein').value||0};localStorage.setItem('nutri-targets',JSON.stringify(targets));render()};
+$('clear').onclick=()=>{if(confirm('Clear all food entries for this date?')){localStorage.removeItem(logKey());render()}};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['diary','progress','settings'].forEach(id=>$(id).classList.toggle('hide',id!==b.dataset.tab));if(b.dataset.tab==='progress')renderProgress()});
+$('saveWeight').onclick=()=>{let v=+$('weightInput').value;if(!v)return alert('Enter a valid weight.');let w=weights();w[$('date').value]=v;localStorage.setItem(weightKey,JSON.stringify(w));$('weightInput').value='';renderProgress()};
+function renderProgress(){let w=weights(),entries=Object.entries(w).sort((a,b)=>b[0].localeCompare(a[0]));$('weightHistory').innerHTML=entries.length?entries.slice(0,12).map(([d,v])=>`<div class="historyitem"><span>${d}</span><b>${v} kg</b></div>`).join(''):'<div class="empty">No weights recorded yet.</div>';let dates=Object.keys(localStorage).filter(k=>k.startsWith('nutri-log-')&&JSON.parse(localStorage.getItem(k)||'[]').length).sort().slice(-7);$('weekly').innerHTML=dates.length?dates.map(k=>{let a=JSON.parse(localStorage.getItem(k)),c=a.reduce((s,x)=>s+x.kcal,0),p=a.reduce((s,x)=>s+x.protein,0);return `<div class="historyitem"><span>${k.replace('nutri-log-','')}</span><span><b>${n(c)} kcal</b> · ${n(p)} g protein</span></div>`}).join(''):'<div class="empty">No logged days yet.</div>'}
+$('export').onclick=()=>{let data={targets,weights:weights(),logs:{}};Object.keys(localStorage).filter(k=>k.startsWith('nutri-log-')).forEach(k=>data.logs[k]=JSON.parse(localStorage.getItem(k)));let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='nutrition-backup.json';a.click();URL.revokeObjectURL(a.href)};
+$('import').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(d.targets){targets=d.targets;localStorage.setItem('nutri-targets',JSON.stringify(targets))}if(d.weights)localStorage.setItem(weightKey,JSON.stringify(d.weights));Object.entries(d.logs||{}).forEach(([k,v])=>{if(k.startsWith('nutri-log-'))localStorage.setItem(k,JSON.stringify(v))});alert('Backup imported.');location.reload()}catch{alert('Could not read this backup file.')}};
+renderFoods();render();
+</script></body></html>
